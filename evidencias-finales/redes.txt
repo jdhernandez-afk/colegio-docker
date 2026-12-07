@@ -1,0 +1,6 @@
+NETWORK ID     NAME                DRIVER    SCOPE
+1f07ee215c7c   bridge              bridge    local
+ec7f97f3cd08   colegio_red-datos   bridge    local
+d9429b9df3c8   colegio_red-web     bridge    local
+7bd47d064b00   host                host      local
+896d698bfab8   none                null      local

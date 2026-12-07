@@ -1,0 +1,4 @@
+NAME            IMAGE                COMMAND                  SERVICE   CREATED         STATUS                        PORTS
+colegio-api-1   colegio-api:local    "docker-entrypoint.s…"   api       3 minutes ago   Up 3 minutes (healthy)        3000/tcp
+colegio-db-1    postgres:17-alpine   "docker-entrypoint.s…"   db        3 minutes ago   Up About a minute (healthy)   5432/tcp
+colegio-web-1   colegio-web:local    "/docker-entrypoint.…"   web       3 minutes ago   Up 3 minutes                  0.0.0.0:8080->8080/tcp, [::]:8080->8080/tcp

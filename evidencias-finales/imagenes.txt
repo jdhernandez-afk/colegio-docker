@@ -1,0 +1,6 @@
+IMAGE                ID             DISK USAGE   CONTENT SIZE   EXTRA
+alpine:latest        694479177966       13.1MB         3.96MB        
+colegio-api:local    1042d7ba8e69        245MB         62.2MB   U    
+colegio-api:simple   f0183d8ab1b8        262MB           65MB        
+colegio-web:local    e666573413d5       81.8MB         23.1MB   U    
+postgres:17-alpine   f9cf3e1f0066        424MB          118MB   U    

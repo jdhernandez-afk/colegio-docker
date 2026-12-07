@@ -1,0 +1,4 @@
+CONTAINER ID   NAME            CPU %     MEM USAGE / LIMIT     MEM %     NET I/O           BLOCK I/O    PIDS
+776c3fe6ae0d   colegio-web-1   0.00%     11.26MiB / 1.916GiB   0.57%     5.17kB / 4.39kB   0B / 4.1kB   13
+79e40a07b24b   colegio-api-1   0.01%     19.62MiB / 1.916GiB   1.00%     15.6kB / 12.3kB   0B / 0B      11
+faf7f41fe042   colegio-db-1    0.02%     23.17MiB / 1.916GiB   1.18%     11kB / 11.7kB     0B / 553kB   7
