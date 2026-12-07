@@ -1,0 +1,13 @@
+import React,{useState,useEffect} from 'react';
+import {createRoot} from 'react-dom/client';
+import './style.css';
+const vacio={documento:'',nombre:'',apellido:'',grado:'0'};
+function App(){
+ const [lista,setLista]=useState([]),[form,setForm]=useState(vacio),[id,setId]=useState(null),[mensaje,setMensaje]=useState(''),[salud,setSalud]=useState('Verificando...');
+ async function cargar(){try{const r=await fetch('/api/estudiantes');if(!r.ok)throw Error('No se pudo consultar');setLista(await r.json());setSalud('Conectado');}catch(e){setMensaje(e.message);setSalud('Sin conexión');}}
+ useEffect(()=>{cargar();},[]);
+ async function guardar(e){e.preventDefault();try{const r=await fetch('/api/estudiantes'+(id?'/'+id:''),{method:id?'PUT':'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({...form,grado:Number(form.grado)})});if(!r.ok)throw Error((await r.json()).error);setForm(vacio);setId(null);setMensaje('Estudiante guardado');await cargar();}catch(e){setMensaje(e.message);}}
+ async function eliminar(id){if(!confirm('¿Eliminar estudiante?'))return;try{const r=await fetch('/api/estudiantes/'+id,{method:'DELETE'});if(!r.ok)throw Error('No se pudo eliminar');setMensaje('Estudiante eliminado');await cargar();}catch(e){setMensaje(e.message);}}
+ return <main><header><div><small>SISTEMA DE ADMINISTRACIÓN ESCOLAR</small><h1>Gestión de estudiantes</h1><p>React · Express · PostgreSQL</p></div><span>{salud}</span></header><section><h2>{id?'Editar estudiante':'Registrar estudiante'}</h2><form onSubmit={guardar}>{['documento','nombre','apellido','grado'].map(k=><label key={k}>{k}<input required type={k==='grado'?'number':'text'} min={k==='grado'?0:undefined} max={k==='grado'?11:undefined} value={form[k]} onChange={e=>setForm({...form,[k]:e.target.value})}/></label>)}<button>Guardar</button>{id&&<button type="button" onClick={()=>{setId(null);setForm(vacio)}}>Cancelar</button>}</form><p role="status">{mensaje}</p></section><section><h2>Estudiantes registrados ({lista.length})</h2><div className="scroll"><table><thead><tr>{['Documento','Nombre','Apellido','Grado','Acciones'].map(x=><th key={x}>{x}</th>)}</tr></thead><tbody>{lista.map(s=><tr key={s.id}><td>{s.documento}</td><td>{s.nombre}</td><td>{s.apellido}</td><td>{s.grado}</td><td><button onClick={()=>{setId(s.id);setForm({...s,grado:String(s.grado)})}}>Editar</button> <button className="danger" onClick={()=>eliminar(s.id)}>Eliminar</button></td></tr>)}</tbody></table></div></section><footer>Proyecto colegio-docker · {import.meta.env.VITE_APP_VERSION||'dev'}</footer></main>;
+}
+createRoot(document.getElementById('root')).render(<App/>);

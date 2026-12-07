@@ -1,0 +1,16 @@
+services:
+  api:
+    build:
+      target: desarrollo
+    image: colegio-api:dev
+    volumes: [./backend/src:/app/src]
+    ports: ["127.0.0.1:3000:3000"]
+  web:
+    build:
+      target: desarrollo
+    image: colegio-web:dev
+    environment:
+      VITE_API_PROXY: http://api:3000
+      VITE_USE_POLLING: "true"
+    volumes: [./frontend/src:/app/src]
+    ports: !override ["5173:5173"]

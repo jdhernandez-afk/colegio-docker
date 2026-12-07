@@ -1,0 +1,39 @@
+services:
+  proxy:
+    image: traefik:v3
+    restart: unless-stopped
+    command:
+      - --providers.docker=true
+      - --providers.docker.exposedbydefault=false
+      - --entrypoints.web.address=:80
+      - --entrypoints.web.http.redirections.entrypoint.to=websecure
+      - --entrypoints.websecure.address=:443
+      - --certificatesresolvers.le.acme.email=${ACME_EMAIL:?Defina ACME_EMAIL}
+      - --certificatesresolvers.le.acme.storage=/letsencrypt/acme.json
+      - --certificatesresolvers.le.acme.httpchallenge.entrypoint=web
+    ports: ["80:80", "443:443"]
+    networks: [red-web]
+    volumes:
+      - /var/run/docker.sock:/var/run/docker.sock:ro
+      - certificados:/letsencrypt
+  web:
+    ports: !reset []
+    labels:
+      - traefik.enable=true
+      - traefik.http.routers.colegio.rule=Host(`${DOMINIO:?Defina DOMINIO}`)
+      - traefik.http.routers.colegio.entrypoints=websecure
+      - traefik.http.routers.colegio.tls.certresolver=le
+      - traefik.http.services.colegio.loadbalancer.server.port=8080
+  api:
+    deploy:
+      resources:
+        limits:
+          cpus: '1.0'
+          memory: 256M
+    logging:
+      driver: json-file
+      options:
+        max-size: '10m'
+        max-file: '3'
+volumes:
+  certificados:

@@ -1,0 +1,20 @@
+import express from 'express';
+import pg from 'pg';
+import { readFileSync } from 'node:fs';
+import { validarEstudiante } from './estudiantes.js';
+const env = process.env;
+const pool = new pg.Pool({host:env.DB_HOST || 'localhost', database:env.DB_NAME || 'colegio', user:env.DB_USER || 'colegio', password:env.DB_PASSWORD_FILE ? readFileSync(env.DB_PASSWORD_FILE,'utf8').trim() : env.DB_PASSWORD, connectionTimeoutMillis:3000});
+const app = express();
+app.use((req,res,next)=>{res.on('finish',()=>console.log(JSON.stringify({metodo:req.method,ruta:req.path,estado:res.statusCode})));next();});
+app.use(express.json());
+const ejecutar = fn => async (req,res,next) => {try {await fn(req,res);}catch(e){next(e);}};
+app.get('/api/salud', async(req,res)=>{try{await pool.query('SELECT 1');res.json({estado:'ok',baseDeDatos:'conectada',version:'1.0.0'});}catch{res.status(503).json({estado:'degradado',baseDeDatos:'sin conexión'});}});
+app.get('/api/estudiantes',ejecutar(async(req,res)=>res.json((await pool.query('SELECT * FROM estudiantes ORDER BY id')).rows)));
+app.post('/api/estudiantes',ejecutar(async(req,res)=>{if(!validarEstudiante(req.body))return res.status(400).json({error:'Datos inválidos'});const {documento,nombre,apellido,grado}=req.body;const r=await pool.query('INSERT INTO estudiantes(documento,nombre,apellido,grado) VALUES($1,$2,$3,$4) RETURNING *',[documento,nombre.trim(),apellido.trim(),grado]);res.status(201).json(r.rows[0]);}));
+app.put('/api/estudiantes/:id',ejecutar(async(req,res)=>{if(!/^\d+$/.test(req.params.id)||!validarEstudiante(req.body))return res.status(400).json({error:'Datos inválidos'});const {documento,nombre,apellido,grado}=req.body;const r=await pool.query('UPDATE estudiantes SET documento=$1,nombre=$2,apellido=$3,grado=$4 WHERE id=$5 RETURNING *',[documento,nombre.trim(),apellido.trim(),grado,req.params.id]);return r.rowCount?res.json(r.rows[0]):res.status(404).json({error:'No encontrado'});}));
+app.delete('/api/estudiantes/:id',ejecutar(async(req,res)=>{if(!/^\d+$/.test(req.params.id))return res.status(400).json({error:'ID inválido'});const r=await pool.query('DELETE FROM estudiantes WHERE id=$1',[req.params.id]);return r.rowCount?res.sendStatus(204):res.status(404).json({error:'No encontrado'});}));
+app.use((req,res)=>res.status(404).json({error:'Ruta no encontrada'}));
+app.use((err,req,res,next)=>{if(err.code==='23505')return res.status(409).json({error:'Documento duplicado'});if(err.status===400)return res.status(400).json({error:'JSON inválido'});console.error(err.message);res.status(500).json({error:'Error interno'});});
+const server=app.listen(Number(env.PORT||3000),'0.0.0.0');
+function apagar(){server.close(async()=>{await pool.end();process.exit(0);});server.closeIdleConnections();setTimeout(()=>process.exit(1),8000).unref();}
+process.on('SIGTERM',apagar);process.on('SIGINT',apagar);
